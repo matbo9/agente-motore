@@ -1,0 +1,35 @@
+name: Insider SEC
+on:
+  schedule:
+    - cron: "15 23 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      giorni:
+        description: "Quanti giorni lavorativi guardare indietro (7 = ultima settimana)"
+        default: "7"
+concurrency:
+  group: insider
+  cancel-in-progress: true
+jobs:
+  insider:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Scarica il codice dal repository privato
+        uses: actions/checkout@v4
+        with:
+          repository: matbo9/agente-finanza
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: codice
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python insider.py
+        working-directory: codice
+        env:
+          INSIDER_GIORNI: ${{ inputs.giorni || '7' }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || 'MappaDeiCicli ricerca-personale contatto@example.com' }}
+          MAPPA_URL: ${{ secrets.MAPPA_URL }}
+          MAPPA_CHIAVE: ${{ secrets.MAPPA_CHIAVE }}
+# FINE FILE insider.yml
