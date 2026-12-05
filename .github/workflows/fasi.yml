@@ -1,0 +1,29 @@
+name: Fasi dei cicli
+on:
+  schedule:
+    - cron: "40 5 * * 1"
+  workflow_dispatch:
+concurrency:
+  group: fasi
+  cancel-in-progress: true
+jobs:
+  fasi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Scarica il codice dal repository privato
+        uses: actions/checkout@v4
+        with:
+          repository: matbo9/agente-finanza
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: codice
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests yfinance pandas numpy
+      - run: python fasi_ciclo.py
+        working-directory: codice
+        env:
+          MAPPA_URL: ${{ secrets.MAPPA_URL }}
+          MAPPA_CHIAVE: ${{ secrets.MAPPA_CHIAVE }}
+# FINE FILE fasi.yml
