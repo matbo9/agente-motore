@@ -13,7 +13,7 @@ concurrency:
 jobs:
   insider:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Scarica il codice dal repository privato
         uses: actions/checkout@v4
@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests
+      - run: pip install requests numpy pandas
       - run: python insider.py
         working-directory: codice
         env:
