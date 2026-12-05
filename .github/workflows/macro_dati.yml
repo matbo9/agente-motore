@@ -26,4 +26,5 @@ jobs:
         env:
           MAPPA_URL: ${{ secrets.MAPPA_URL }}
           MAPPA_CHIAVE: ${{ secrets.MAPPA_CHIAVE }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
 # FINE FILE macro_dati.yml
