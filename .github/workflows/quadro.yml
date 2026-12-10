@@ -1,0 +1,34 @@
+name: Quadro mercato breve e lungo
+on:
+  schedule:
+    - cron: "10 22 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      solo_prova:
+        description: "Scrivi 1 per NON pubblicare sul sito (solo prova)"
+        default: ""
+concurrency:
+  group: quadro
+  cancel-in-progress: true
+jobs:
+  quadro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Scarica il codice dal repository privato
+        uses: actions/checkout@v4
+        with:
+          repository: matbo9/agente-finanza
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: codice
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests numpy pandas yfinance
+      - run: python quadro_mercato.py
+        working-directory: codice
+        env:
+          SOLO_PROVA: ${{ inputs.solo_prova || '' }}
+          MAPPA_URL: ${{ secrets.MAPPA_URL }}
+          MAPPA_CHIAVE: ${{ secrets.MAPPA_CHIAVE }}
+# FINE FILE quadro.yml
