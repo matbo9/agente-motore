@@ -1,0 +1,37 @@
+name: Prova dati scambi cripto
+
+on:
+  workflow_dispatch:
+
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Prova fonti gratuite
+        run: |
+          python3 - <<'PY'
+          import requests, time, json
+          def t(nome, url, params=None):
+              try:
+                  r = requests.get(url, params=params, timeout=20)
+                  corpo = r.text[:300].replace("\n", " ")
+                  print("PROVA", nome, "stato", r.status_code, "|", corpo)
+                  return r
+              except Exception as e:
+                  print("PROVA", nome, "ERRORE", str(e)[:150])
+          ora = int(time.time() * 1000)
+          t("binance.com aggTrades", "https://api.binance.com/api/v3/aggTrades", {"symbol": "BTCUSDT", "limit": 3})
+          t("binance vision aggTrades", "https://data-api.binance.vision/api/v3/aggTrades", {"symbol": "BTCUSDT", "limit": 3})
+          t("binance vision vecchi (30 giorni fa)", "https://data-api.binance.vision/api/v3/aggTrades", {"symbol": "BTCUSDT", "limit": 3, "startTime": ora - 30*86400*1000, "endTime": ora - 30*86400*1000 + 3600000})
+          t("binance vision vecchi (300 giorni fa)", "https://data-api.binance.vision/api/v3/aggTrades", {"symbol": "BTCUSDT", "limit": 3, "startTime": ora - 300*86400*1000, "endTime": ora - 300*86400*1000 + 3600000})
+          t("binance vision klines 1m", "https://data-api.binance.vision/api/v3/klines", {"symbol": "XRPUSDT", "interval": "1m", "limit": 2})
+          t("binance vision HYPE", "https://data-api.binance.vision/api/v3/ticker/price", {"symbol": "HYPEUSDT"})
+          t("binance vision TAO", "https://data-api.binance.vision/api/v3/ticker/price", {"symbol": "TAOUSDT"})
+          t("bybit trades", "https://api.bybit.com/v5/market/recent-trade", {"category": "spot", "symbol": "BTCUSDT", "limit": 3})
+          t("kraken trades", "https://api.kraken.com/0/public/Trades", {"pair": "XBTUSD", "count": 3})
+          t("coinbase trades", "https://api.exchange.coinbase.com/products/BTC-USD/trades", {"limit": 3})
+          t("okx trades", "https://www.okx.com/api/v5/market/trades", {"instId": "BTC-USDT", "limit": 3})
+          t("data.binance.vision archivio", "https://data.binance.vision/data/spot/daily/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-12-01.zip")
+          PY
+# FINE FILE prova_trade_cripto.yml
