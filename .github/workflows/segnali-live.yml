@@ -32,8 +32,9 @@ jobs:
         env:
           MODO_LIVE: "1"
           COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
-          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN_SEGNALI }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # Telegram spento per ora: i segnali si vedono solo sul sito (per riaccenderlo rimetti le due righe TELEGRAM_*)
+          TELEGRAM_TOKEN: ""
+          TELEGRAM_CHAT_ID: ""
           MAPPA_URL: ${{ secrets.MAPPA_URL }}
           MAPPA_CHIAVE: ${{ secrets.MAPPA_CHIAVE }}
 # FINE FILE segnali-live.yml

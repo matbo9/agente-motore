@@ -30,8 +30,8 @@ jobs:
       - run: python alert_strategie.py
         working-directory: codice
         env:
-          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN_SEGNALI }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # Telegram spento per ora: le allerte si vedono solo sul sito
+          SOLO_SITO: "1"
           MAPPA_URL: ${{ secrets.MAPPA_URL }}
           MAPPA_CHIAVE: ${{ secrets.MAPPA_CHIAVE }}
 # FINE FILE alert-strategie.yml
