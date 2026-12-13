@@ -1,0 +1,35 @@
+name: Storico prezzi completo (per i grafici Quantitativa)
+on:
+  workflow_dispatch:
+    inputs:
+      tickers:
+        description: "Ticker separati da virgola (vuoto = tutti quelli seguiti)"
+        required: false
+        default: ""
+  schedule:
+    - cron: "40 3 * * 0"
+concurrency:
+  group: storico-prezzi
+  cancel-in-progress: false
+jobs:
+  storico:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Scarica il codice dal repository privato
+        uses: actions/checkout@v4
+        with:
+          repository: matbo9/agente-finanza
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: codice
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests yfinance pandas numpy matplotlib reportlab trafilatura googlenewsdecoder lxml pypdf scipy
+      - run: python storico_prezzi.py "$TICKERS"
+        working-directory: codice
+        env:
+          TICKERS: ${{ github.event.inputs.tickers }}
+          MAPPA_URL: ${{ secrets.MAPPA_URL }}
+          MAPPA_CHIAVE: ${{ secrets.MAPPA_CHIAVE }}
+# FINE FILE storico_prezzi.yml
