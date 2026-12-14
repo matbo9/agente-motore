@@ -1,0 +1,44 @@
+name: Trimestrali (calendario e analisi della watchlist)
+on:
+  schedule:
+    - cron: "45 20 * * 1-5"
+    - cron: "45 21 * * 1-5"
+    - cron: "15 5 * * 1-6"
+    - cron: "15 6 * * 1-6"
+  workflow_dispatch:
+concurrency:
+  group: trimestrali-auto
+  cancel-in-progress: false
+jobs:
+  trimestrali:
+    if: ${{ vars.TRIM_AUTO != 'no' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Scarica il codice dal repository privato
+        uses: actions/checkout@v4
+        with:
+          repository: matbo9/agente-finanza
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: codice
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests yfinance pandas numpy matplotlib reportlab trafilatura googlenewsdecoder lxml pypdf
+      - name: Memoria delle trimestrali già fatte
+        uses: actions/cache@v4
+        with:
+          path: codice/stato_trim_auto.json
+          key: trim-auto-${{ github.run_id }}
+          restore-keys: trim-auto-
+      - run: python trimestrali_auto.py
+        working-directory: codice
+        env:
+          CRON_ATTIVO: ${{ github.event.schedule }}
+          TRIM_MAX: ${{ vars.TRIM_MAX || '3' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || 'MappaDeiCicli ricerca-personale contatto@example.com' }}
+          MAPPA_URL: ${{ secrets.MAPPA_URL }}
+          MAPPA_CHIAVE: ${{ secrets.MAPPA_CHIAVE }}
+# FINE FILE trimestrali.yml
