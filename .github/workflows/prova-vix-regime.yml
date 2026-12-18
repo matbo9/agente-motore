@@ -1,0 +1,24 @@
+name: Prova regime VIX e alto beta (solo lettura)
+on:
+  workflow_dispatch:
+concurrency:
+  group: prova-vix-regime
+  cancel-in-progress: false
+jobs:
+  scoperte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Scarica il codice dal repository privato
+        uses: actions/checkout@v4
+        with:
+          repository: matbo9/agente-finanza
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: codice
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests numpy pandas yfinance
+      - run: python prova_vix_regime.py
+        working-directory: codice
+# FINE FILE prova-vix-regime.yml
