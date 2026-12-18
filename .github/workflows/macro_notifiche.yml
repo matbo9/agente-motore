@@ -1,7 +1,7 @@
 name: Notifiche macro a 3 stelle (controllo ogni 5 minuti)
 on:
   schedule:
-    - cron: "*/5 6-21 * * 1-5"
+    - cron: "*/5 6-23 * * 1-5"
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests pandas
+      - run: pip install requests pandas yfinance
       - name: Memoria degli avvisi già mandati
         uses: actions/cache@v4
         with:
