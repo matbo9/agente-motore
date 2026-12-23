@@ -55,7 +55,7 @@ jobs:
           set +e
           python analista.py > /tmp/uscita.txt 2>&1
           rc=$?
-          grep -E "^(Comando ricevuto|ERRORE|Errore|Traceback)|Error:" /tmp/uscita.txt | cut -c1-200 | head -20
+          grep -E "^(Comando ricevuto|ERRORE|Errore|Traceback)|Error:|Mappa dei Cicli: invio" /tmp/uscita.txt | cut -c1-200 | head -20
           echo "Fine, codice $rc"
           exit $rc
 # FINE FILE analista_pubblico.yml
