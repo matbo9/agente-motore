@@ -1,0 +1,48 @@
+name: Economia del paese (repository pubblico)
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "solo economico"
+        default: "economico"
+      nome:
+        description: "Paese"
+        default: "Stati Uniti"
+      livello:
+        default: ""
+      origine:
+        default: ""
+jobs:
+  economico:
+    if: ${{ inputs.origine == 'sito' && inputs.modo == 'economico' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Scarica il codice dal repository privato
+        uses: actions/checkout@v4
+        with:
+          repository: matbo9/agente-finanza
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: codice
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pandas numpy matplotlib reportlab pillow yfinance
+      - name: Esegui (il registro mostra solo l'essenziale)
+        working-directory: codice
+        env:
+          MODO: economico
+          NOME: ${{ inputs.nome }}
+          LIVELLO: ""
+          ORIGINE: sito
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          MAPPA_URL: ${{ secrets.MAPPA_URL }}
+          MAPPA_CHIAVE: ${{ secrets.MAPPA_CHIAVE }}
+        run: |
+          set +e
+          python cicli_bot.py > /tmp/uscita.txt 2>&1
+          rc=$?
+          grep -E "^(ERRORE|Errore|Traceback)|Error:|Mappa dei Cicli:" /tmp/uscita.txt | cut -c1-200 | head -20
+          echo "Fine, codice $rc"
+          exit $rc
+# FINE FILE cicli_economico.yml

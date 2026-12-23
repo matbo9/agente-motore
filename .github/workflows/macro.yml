@@ -1,0 +1,43 @@
+name: Macro (report macro settimanale)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 9 * * 0"
+    - cron: "0 10 * * 0"
+jobs:
+  macro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Scarica il codice dal repository privato
+        uses: actions/checkout@v4
+        with:
+          repository: matbo9/agente-finanza
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: codice
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests yfinance matplotlib reportlab
+      - name: Esegui (il registro mostra solo l'essenziale)
+        working-directory: codice
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          EMAIL_USER: "no"
+          EMAIL_APP_PASSWORD: "no"
+          EMAIL_TO: "no@example.com"
+          RESEND_API_KEY: "no"
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN_ANALISTA }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CRON_ATTIVO: ${{ github.event.schedule }}
+          MAPPA_URL: ${{ secrets.MAPPA_URL }}
+          MAPPA_CHIAVE: ${{ secrets.MAPPA_CHIAVE }}
+        run: |
+          set +e
+          python macro.py > /tmp/uscita.txt 2>&1
+          rc=$?
+          grep -E "^(ERRORE|Errore|Traceback)|Error:|Mappa dei Cicli:" /tmp/uscita.txt | cut -c1-200 | head -20
+          echo "Fine, codice $rc"
+          exit $rc
+# FINE FILE macro.yml

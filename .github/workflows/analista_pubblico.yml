@@ -21,7 +21,7 @@ jobs:
         env:
           COMANDO: ${{ inputs.comando }}
         run: |
-          if echo "$COMANDO" | grep -Eiq '^[[:space:]]*(news|trimestrale)[^:]*:' || echo "$COMANDO" | grep -Eiq '^[[:space:]]*analisi[[:space:]]+(indice|materia prima|crypto)[[:space:]]*:'; then
+          if echo "$COMANDO" | grep -Eiq '^[[:space:]]*(news|trimestrale)[^:]*:' || echo "$COMANDO" | grep -Eiq '^[[:space:]]*analisi[[:space:]]+(azienda|indice|materia prima|crypto)[[:space:]]*:'; then
             echo "Comando accettato"
           else
             echo "Comando non ammesso in questo repository: esco."
