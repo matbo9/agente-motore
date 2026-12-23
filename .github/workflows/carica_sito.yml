@@ -1,0 +1,73 @@
+name: Carica sito (dal repository pubblico, senza minuti privati)
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: carica-sito-pubblico
+  cancel-in-progress: true
+
+jobs:
+  carica:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica il sito dal repository privato
+        uses: actions/checkout@v4
+        with:
+          repository: matbo9/agente-finanza
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: codice
+      - name: Controlla le parti, uniscile e carica nel Worker
+        working-directory: codice
+        env:
+          MAPPA_URL: ${{ secrets.MAPPA_URL }}
+          MAPPA_CHIAVE: ${{ secrets.MAPPA_CHIAVE }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, os, re, sys
+          RX = r"@@PARTE (\d+)/(\d+) VERSIONE (\S+) CARATTERI (\d+) SHA1 ([0-9a-f]+)@@"
+          def leggi(nome):
+              t = open(nome, encoding="utf-8").read().replace("\r\n", "\n").rstrip("\n")
+              k = t.rfind("\n")
+              return t, k, re.search(RX, t[k + 1:])
+          if not os.path.exists("sito-1.html"):
+              print("ERRORE: manca sito-1.html"); sys.exit(1)
+          t1, k1, m1 = leggi("sito-1.html")
+          N = int(m1.group(2)) if m1 else 4
+          print("Parti attese: %d (%s)" % (N, "dalla riga di controllo di sito-1" if m1 else "sito-1 senza riga di controllo: vecchio formato a 4 parti"))
+          parti, versioni, errori = [], set(), []
+          for i in range(1, N + 1):
+              nome = "sito-%d.html" % i
+              if not os.path.exists(nome):
+                  errori.append("%s: manca, caricalo" % nome); continue
+              t, k, m = leggi(nome)
+              print("%s: %d byte sul repository" % (nome, os.path.getsize(nome)))
+              if not m:
+                  if m1:
+                      errori.append("%s: manca la riga di controllo finale: il file e' TAGLIATO o di una versione vecchia. Ricaricalo." % nome)
+                  parti.append(t); versioni.add("vecchio formato"); continue
+              corpo = t[:k]
+              h = hashlib.sha1(corpo.encode("utf-8")).hexdigest()[:12]
+              versioni.add(m.group(3))
+              if int(m.group(1)) != i or int(m.group(2)) != N:
+                  errori.append("%s: contiene la parte %s/%s, non la %d/%d (nomi scambiati o versione diversa)" % (nome, m.group(1), m.group(2), i, N))
+              elif len(corpo) != int(m.group(4)) or h != m.group(5):
+                  errori.append("%s (%s): ROVINATO, attesi %s caratteri, trovati %d. Ricaricalo." % (nome, m.group(3), m.group(4), len(corpo)))
+              else:
+                  print("%s: OK, versione %s, %d caratteri" % (nome, m.group(3), len(corpo)))
+              parti.append(corpo)
+          if len(versioni) > 1:
+              errori.append("Parti di versioni diverse: %s. Ricarica tutte le parti della stessa versione." % ", ".join(sorted(versioni)))
+          if errori:
+              print("ERRORE, sito NON pubblicato:"); [print(" - " + e) for e in errori]; sys.exit(1)
+          sito = "\n".join(parti)
+          if "__fine=1" not in sito:
+              print("ERRORE: manca la fine del file, controlla l'ultima parte"); sys.exit(1)
+          open("sito.html", "w", encoding="utf-8", newline="\n").write(sito)
+          print("Sito unito: %d caratteri, versione %s" % (len(sito), ", ".join(versioni)))
+          PY
+          code=$(curl -s -o risposta.txt -w "%{http_code}" -X POST "$MAPPA_URL/api/sito" -H "X-Chiave: $MAPPA_CHIAVE" -H "Content-Type: text/html; charset=utf-8" --data-binary @sito.html)
+          echo "Risposta del Worker: $code $(cat risposta.txt)"
+          test "$code" = "200"
+
+# FINE FILE sito.yml
