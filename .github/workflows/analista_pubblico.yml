@@ -1,0 +1,61 @@
+name: Analista pubblico (notizie, trimestrale, analisi di indici materie prime e crypto)
+on:
+  workflow_dispatch:
+    inputs:
+      comando:
+        description: "Comando dal sito (solo news, trimestrale, analisi di indice, materia prima o crypto)"
+        required: true
+        type: string
+      origine:
+        description: "sito = richiesta dalla barra di ricerca del sito"
+        required: false
+        default: ""
+        type: string
+jobs:
+  analista:
+    if: ${{ inputs.origine == 'sito' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Controllo del comando (qui passano solo i lavori che possono stare nel repository pubblico)
+        env:
+          COMANDO: ${{ inputs.comando }}
+        run: |
+          if echo "$COMANDO" | grep -Eiq '^[[:space:]]*(news|trimestrale)[^:]*:' || echo "$COMANDO" | grep -Eiq '^[[:space:]]*analisi[[:space:]]+(indice|materia prima|crypto)[[:space:]]*:'; then
+            echo "Comando accettato"
+          else
+            echo "Comando non ammesso in questo repository: esco."
+            exit 1
+          fi
+      - name: Scarica il codice dal repository privato
+        uses: actions/checkout@v4
+        with:
+          repository: matbo9/agente-finanza
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: codice
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests numpy pandas yfinance matplotlib reportlab trafilatura googlenewsdecoder lxml
+      - name: Esegui (il registro mostra solo l'essenziale)
+        working-directory: codice
+        env:
+          COMANDO: ${{ inputs.comando }}
+          ORIGINE: ${{ inputs.origine }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || 'MappaDeiCicli ricerca-personale contatto@example.com' }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN_ANALISTA }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MAPPA_URL: ${{ secrets.MAPPA_URL }}
+          MAPPA_CHIAVE: ${{ secrets.MAPPA_CHIAVE }}
+        run: |
+          set +e
+          python analista.py > /tmp/uscita.txt 2>&1
+          rc=$?
+          grep -E "^(Comando ricevuto|ERRORE|Errore|Traceback)|Error:" /tmp/uscita.txt | cut -c1-200 | head -20
+          echo "Fine, codice $rc"
+          exit $rc
+# FINE FILE analista_pubblico.yml
