@@ -33,4 +33,9 @@ jobs:
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           MAPPA_URL: ${{ secrets.MAPPA_URL }}
           MAPPA_CHIAVE: ${{ secrets.MAPPA_CHIAVE }}
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.solo_prova != '' }}
+        with:
+          name: previsioni-prova
+          path: codice/previsioni_prova.json
 # FINE FILE previsioni.yml
