@@ -37,5 +37,7 @@ jobs:
           MAPPA_URL: ${{ secrets.MAPPA_URL }}
           MAPPA_CHIAVE: ${{ secrets.MAPPA_CHIAVE }}
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           GITHUB_TOKEN: ${{ github.token }}
 # FINE FILE macro_notifiche.yml
