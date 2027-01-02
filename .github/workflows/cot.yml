@@ -18,9 +18,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests pandas numpy
-      - run: python cot.py
+      - run: pip install requests pandas numpy yfinance
+      - run: python cot.py 2>&1 | grep -E "righe|pubblicato|sintesi|Error|Traceback|mercati" | head -40
         working-directory: codice
+        shell: bash -o pipefail {0}
         env:
           MAPPA_URL: ${{ secrets.MAPPA_URL }}
           MAPPA_CHIAVE: ${{ secrets.MAPPA_CHIAVE }}
