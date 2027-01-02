@@ -1,6 +1,10 @@
 name: Prova stocastico daily (swing)
 on:
   workflow_dispatch:
+    inputs:
+      script:
+        description: "Quale prova: prova_stocastico.py (riepilogo) oppure prova_stocastico_btc.py (dettaglio operazioni)"
+        default: "prova_stocastico.py"
 jobs:
   prova:
     runs-on: ubuntu-latest
@@ -16,6 +20,8 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install yfinance pandas numpy
-      - run: python prova_stocastico.py
+      - run: python ${{ inputs.script || 'prova_stocastico.py' }}
+        env:
+          PYTHONPATH: .
         working-directory: codice
 # FINE FILE prova-stocastico.yml
